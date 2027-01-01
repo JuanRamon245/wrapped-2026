@@ -1,0 +1,64 @@
+@if (marco) {
+  <iframe class="marco" title="Wrapped" [src]="marco" [style.transform]="'translate(-50%,-50%) scale(' + escala() + ')'"></iframe>
+} @else {
+  <app-fondo />
+  @switch (estado()) {
+    @case ('cargando') { <main class="aviso"><app-marca class="late" /><p class="s" role="status">Cargando…</p></main> }
+    @case ('error') { <main class="aviso"><app-marca /><h2 class="t2">No se ha podido cargar</h2><p class="s">Comprueba la conexión y vuelve a intentarlo.</p><button type="button" class="blanco" (click)="recarga()">Reintentar</button></main> }
+    @case ('clave') {
+      <main class="aviso"><app-marca /><h2 class="t2">Este Wrapped es privado</h2>
+        <form (submit)="$event.preventDefault(); prueba(clave.value)"><label class="s" for="clave">Escribe la clave para abrirlo</label>
+          <input #clave id="clave" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" required [attr.aria-invalid]="claveMala()" aria-describedby="fallo" />
+          <p id="fallo" class="s fallo" role="alert">{{ claveMala() ? 'Esa clave no es. Prueba otra vez.' : '' }}</p>
+          <button type="submit" class="blanco" [disabled]="comprobando()">{{ comprobando() ? 'Abriendo…' : 'Abrir' }}</button></form></main>
+    }
+    @case ('listo') {
+      <main class="aviso"><app-marca class="grande in ya" /><h2 class="t0 in ya" style="--d:.3">Tu Wrapped de nosotros ya está aquí</h2><p class="s in ya" style="--d:.7">Sube el volumen y ponte cómoda.</p>
+        <button type="button" class="blanco in ya" style="--d:1.1" (click)="empieza()">Empezar</button></main>
+    }
+    @case ('viendo') {
+      <main class="escenario" #escenario>
+        @for (h of hojas(); track h.id; let ult = $last) {
+          @let e = h.e;
+          <section #hoja class="hoja" [class.espera]="ult && hojas().length > 1" [attr.data-tono]="e.tono" [attr.aria-hidden]="ult ? null : true">
+            @switch (e.tipo) {
+              @case ('intro') { <e-intro [e]="e" /> }
+              @case ('mundo') { <e-mundo [e]="e" /> }
+              @case ('frase') { <e-frase [e]="e" /> }
+              @case ('contador') { <e-contador [e]="e" /> }
+              @case ('sagas') { <e-sagas [e]="e" /> }
+              @case ('saga') { <e-saga [e]="e" /> }
+              @case ('rodillo') { <e-rodillo [e]="e" /> }
+              @case ('lista') { <e-lista [e]="e" /> }
+              @case ('numero') { <e-numero [e]="e" /> }
+              @case ('playlist') { <e-playlist [e]="e" /> }
+              @case ('estado') { <e-estado [e]="e" /> }
+              @case ('hito') { <e-hito [e]="e" /> }
+              @case ('fotos') { <e-fotos [e]="e" /> }
+              @case ('billete') { <e-billete [e]="e" /> }
+              @case ('mazo') { <e-mazo [e]="e" /> }
+              @case ('sobre') { <e-sobre [e]="e" /> }
+              @case ('futuro') { <e-futuro [e]="e" /> }
+              @case ('alma') { <e-alma [e]="e" /> }
+              @case ('logo') { <e-logo [e]="e" /> }
+              @case ('resumen') { <e-resumen [e]="e" /> }
+              @case ('final') { <e-final [e]="e" (repite)="ir(0)" /> }
+            }
+          </section>
+        }
+        <header>
+          <button type="button" class="redondo" (click)="anterior()" [disabled]="i() === 0" aria-label="Volver a la pantalla anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4.500M11 5.500 4.500 12l6.500 6.500" /></svg></button>
+          @if (actual()?.etiqueta; as et) { <p class="pastilla"><span class="barras" aria-hidden="true"><i></i><i></i><i></i></span><span>{{ et }}</span></p> } @else { <app-marca class="sello" /> }
+          <button type="button" class="redondo" (click)="alterna()" [attr.aria-pressed]="silencio()" aria-label="Silenciar la música"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.500v5h3.500L13 19V5L7.500 9.500z" />@if (silencio()) { <path d="m16.500 9.500 5 5m0-5-5 5" /> } @else { <path d="M16 9.200a4 4 0 0 1 0 5.600M18.600 6.700a7.500 7.500 0 0 1 0 10.600" /> }</svg></button>
+        </header>
+        @if (actual(); as a) { @if (a.tipo !== 'final') {
+          <footer>
+            @if (!llena()) { @for (k of [hojas().at(-1)!.id]; track k) { <div class="barra" aria-hidden="true"><i [style.animation-duration.s]="a.dur" (animationend)="llena.set(true)"></i></div> } }
+            @else { <button type="button" class="siguiente" (click)="siguiente()"><span>Siguiente</span><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v15.500M5.500 13l6.500 6.500 6.500-6.500" /></svg></i></button>
+              @if (a.enlace; as en) { <a class="blanco" [href]="en.url" target="_blank" rel="noopener">{{ en.texto }}</a> } }
+          </footer> } }
+      </main>
+    }
+  }
+  <p class="girar">Pon el móvil en vertical</p>
+}
